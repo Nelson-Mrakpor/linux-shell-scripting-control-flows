@@ -1,14 +1,16 @@
 # linux-shell-scripting-control-flows
 
-This project explores control flow constructs in Linux Shell Scripting,
-from conditional statements to loops and automating tasks efficiently in
-the Linux environment.
+This project explores control flow constructs in Linux Shell Scripting.
+It demonstrates conditional statements, loops, and practical real-world
+use cases such as system monitoring and user input validation. The goal
+is to provide beginner-friendly explanations while also showing
+automation tasks relevant to DevOps and system administration.
 
 ## Control Flow
 
-Control flow statements are the backbone of decision making in
-programming. In scripting, these statements let your scripts decide what
-to do or how to proceed based on conditions, loops, or user inputs.
+Control flow statements allow scripts to decide what to do or how to
+proceed based on conditions, loops, or user inputs. They are essential
+for building automation scripts in Linux.
 
 In Bash and other shell interpreters, there are control flow statements
 like:
@@ -133,6 +135,40 @@ As can be seen from the output, the `if` statement evaluates to `false`
 and was skipped. The `elif` evaluates to `true` and was executed to
 produce the output: `The number is negative`.
 
+### If...elif...else with Error handling
+Let us create a script with `if...elif...else` and error handling.
+
+Create a script `control-flow-with-error-handling.sh` and enter the following code;
+
+```bash
+#!/bin/bash
+
+# A script to determine if a number is positive, negative, or zero.
+
+read -p "Enter a number: " num
+
+# Check if input is a valid number (error handling)
+
+if ! (( num + 0 )); then
+    echo "Error: Input is not a valid number."
+    exit 1
+elif (( num > 0 )); then
+    echo "The number is positive."
+elif (( num < 0 )); then
+    echo "The number is negative."
+else
+    echo "The number is zero."
+fi
+```
+`(( num + 0 ))`: This forces Bash to treat `$num` as a number
+
+If the input is not valid it evaluates as false and prints the error message.
+
+If the input is valid it goes on to check `>0`, `<0`, `=0`
+
+`exit 1`: Exits the code if the input is invalid
+
+![Error Handling](if-elif-with-error.png)
 ------------------------------------------------------------------------
 
 ### Loops
@@ -240,6 +276,57 @@ done
 ![C-Style Loop Execution](c-style-loop.png)
 
 ------------------------------------------------------------------------
+
+### Service Monitoring Script.
+Let us create a script `service-check.sh` to demonstrate real world DevOps use cases using for loop.
+
+```bash
+#!/bin/bash
+
+# service_check.sh - Checks if essential services are running.
+
+services=("ssh" "cron" "nginx")
+
+for service in "${services[@]}"; do
+    if systemctl is-active --quiet $service; then
+        echo " $service is running."
+    else
+        echo " $service is NOT running."
+    fi
+done
+```
+![Checking running services](service-check.png)
+
+### Log File Analysis with Loops
+Lets have another example with practical use case.
+
+Create a script called `log_check.sh` that scans a log file for errors.
+
+``` bash
+#!/bin/bash
+
+# log_check.sh - Scans system logs for errors.
+
+logfile="/var/log/syslog"
+
+if [ ! -f "$logfile" ]; then
+    echo "Error: Log file $logfile not found."
+    exit 1
+fi
+
+count=0
+while IFS= read -r line; do
+    if [[ "$line" == *"error"* || "$line" == *"failed"* ]]; then
+        echo " Issue found: $line"
+        count=$((count+1))
+    fi
+done < "$logfile"
+
+echo "Total issues found: $count"
+```
+![Log analysis](log-analysis1.png)
+![Log analysis](log-analysis2.png)
+
 
 ## Conclusion
 
